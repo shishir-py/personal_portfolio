@@ -186,13 +186,15 @@ export const EnhancedProjectsSection = () => {
                 <div className="relative overflow-hidden">
                   <div className="aspect-video bg-gradient-to-br from-gray-700 to-gray-800 flex items-center justify-center">
                     {project.image ? (
-                      <Image
-                        src={project.image}
-                        alt={project.title || 'Project image'}
-                        width={400}
-                        height={225}
-                        className="w-full h-full object-contain p-8 group-hover:scale-110 transition-transform duration-500"
-                      />
+                      <div className="relative w-32 h-32 rounded-3xl overflow-hidden shadow-xl shadow-black/40 ring-1 ring-white/10 group-hover:scale-105 transition-transform duration-500">
+                        <Image
+                          src={project.image}
+                          alt={project.title || 'Project image'}
+                          fill
+                          sizes="128px"
+                          className="object-contain"
+                        />
+                      </div>
                     ) : (
                       <div className="text-gray-500 text-4xl">📊</div>
                     )}
