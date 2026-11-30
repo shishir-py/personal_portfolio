@@ -24,9 +24,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
   const title = profile?.fullName
     ? `${profile.fullName} | ${profile.title || 'Data Scientist'}`
-    : 'Tara Prasad Pandey | Data Scientist & ML Engineer';
+    : 'Tara Prasad Pandey | AI Pipeline & Data Automation Analyst';
 
-  const description = profile?.shortBio || 'Expert Data Scientist and Machine Learning Engineer from Nepal specializing in advanced analytics, automation, and data-driven solutions.';
+  const description = profile?.shortBio || 'AI pipeline and data automation analyst from Nepal: AI workflows, MongoDB pipelines, automated reporting and dashboards, plus AI tools and Android apps I build and ship.';
 
   return {
     title: {
@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${profile?.fullName || 'Tara Prasad Pandey'}`
     },
     description,
-    keywords: ['Data Science', 'Machine Learning', 'Python', 'Analytics', 'Automation', 'Nepal', 'Data Visualization', 'AI'],
+    keywords: ['Data Automation', 'AI Workflows', 'Prompt Engineering', 'MongoDB', 'Google Apps Script', 'Python', 'Looker', 'Power BI', 'Nepal', 'Remote Data Analyst'],
     authors: [{ name: profile?.fullName || 'Tara Prasad Pandey' }],
     creator: profile?.fullName || 'Tara Prasad Pandey',
     formatDetection: {
@@ -45,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: 'website',
       locale: 'en_US',
-      url: 'https://taraprasadpandey.com',
+      url: 'https://taraprasadpandey.com.np',
       siteName: `${profile?.fullName || 'Tara Prasad Pandey'} Portfolio`,
       title: title,
       description: description,
@@ -63,7 +63,6 @@ export async function generateMetadata(): Promise<Metadata> {
       title: title,
       description: description,
       images: ['/og-image.jpg'],
-      creator: '@taraprasadpandey',
     },
     robots: {
       index: true,

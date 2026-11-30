@@ -9,7 +9,8 @@ async function main() {
   try {
     // Get admin credentials from environment variables or use defaults
     const adminEmail = process.env.ADMIN_EMAIL || 'sheahead22@gmail.com';
-    const adminPassword = process.env.ADMIN_PASSWORD || '$h!$h!r@he@d22@gmail.com';
+    // No default password: the admin account is only (re)created when ADMIN_PASSWORD is set
+    const adminPassword = process.env.ADMIN_PASSWORD;
     const adminName = process.env.ADMIN_NAME || 'Tara Prasad Pandey';
 
     console.log(`📧 Using admin email: ${adminEmail}`);
@@ -27,109 +28,117 @@ async function main() {
     await prisma.education.deleteMany({});
     await prisma.experience.deleteMany({});
     await prisma.profile.deleteMany({});
-    await prisma.user.deleteMany({});
+    if (adminPassword) {
+      await prisma.user.deleteMany({});
 
-    // Create admin user
-    console.log('👤 Creating admin user...');
-    const hashedPassword = await hash(adminPassword, 12);
+      // Create admin user
+      console.log('👤 Creating admin user...');
+      const hashedPassword = await hash(adminPassword, 12);
 
-    await prisma.user.create({
-      data: {
-        email: adminEmail,
-        name: adminName,
-        password: hashedPassword,
-        role: 'admin',
-      },
-    });
-    console.log('Admin user created');
+      await prisma.user.create({
+        data: {
+          email: adminEmail,
+          name: adminName,
+          password: hashedPassword,
+          role: 'admin',
+        },
+      });
+      console.log('Admin user created');
+    } else {
+      console.warn('⚠️  ADMIN_PASSWORD not set: keeping the existing admin user unchanged');
+    }
 
     // Create profile
     console.log('📝 Creating profile...');
     await prisma.profile.create({
       data: {
         fullName: 'Tara Prasad Pandey',
-        title: 'Senior Data Scientist & AI Engineer',
-        bio: 'Passionate data scientist with 5+ years of experience in machine learning, artificial intelligence, and data analytics. Experienced in creating automated reporting systems, machine learning models, and interactive dashboards that help businesses make data-driven decisions.',
-        shortBio: 'Data Scientist specializing in ML, Analytics & AI Solutions',
+        title: 'AI Pipeline & Data Automation Analyst',
+        bio: 'I build AI workflows, data pipelines and automated reporting for Rippey AI, a US document-automation company — and ship my own AI tools and Android apps.\nOver three years I was promoted from Process Analyst to Automation Analyst, Data Analyst and now AI Pipeline & Prompt Analyst. Today I configure and tune the company\'s proprietary AI system to build client-specific document workflows, and I have brought false-positive rates down to 1–3% across client deployments through data-driven prompt tuning.\nBefore that I built the company\'s reporting system from scratch: MongoDB aggregation pipelines, Python and Google Apps Script automations, and Looker dashboards used by management and every department.\nOutside work I design, build and publish my own products — NeuronClip (AI video clipping), Promo Studio (Nepali AI promo reels) and three Android apps on Google Play.',
+        shortBio: 'AI pipeline & data automation analyst: AI workflows, MongoDB pipelines, automated reporting and dashboards.',
         location: 'Kathmandu, Nepal',
-        email: 'tara.prasad@example.com', // Updated email
-        phone: '+977 9812345678',
+        email: 'sheahead22@gmail.com',
+        phone: '+977 9840767538',
         profilePic: '/1000079466.jpg',
         resume: '/tara_prasad_cv.pdf',
         socialLinks: {
-          linkedin: 'https://linkedin.com/in/taraprasad',
-          github: 'https://github.com/taraprasad',
-          twitter: 'https://twitter.com/taraprasad'
+          linkedin: 'https://linkedin.com/in/brainwave1999/',
+          github: 'https://github.com/shishir-py'
         }
       },
     });
     console.log('Profile created');
 
-    // Create skills (Comprehensive list from seed-final.js)
+    // Create skills (grouped by how I use them; no self-rated percentages)
     console.log('🎯 Creating skills...');
-    const skills = [
-      { name: 'Python', level: 95, category: 'Programming Languages', order: 1 },
-      { name: 'R', level: 85, category: 'Programming Languages', order: 2 },
-      { name: 'SQL', level: 90, category: 'Programming Languages', order: 3 },
-      { name: 'JavaScript', level: 80, category: 'Programming Languages', order: 4 },
-      { name: 'Machine Learning', level: 92, category: 'Data Science', order: 5 },
-      { name: 'Deep Learning', level: 88, category: 'Data Science', order: 6 },
-      { name: 'Data Visualization', level: 90, category: 'Data Science', order: 7 },
-      { name: 'Statistical Analysis', level: 93, category: 'Data Science', order: 8 },
-      { name: 'TensorFlow', level: 85, category: 'Machine Learning', order: 9 },
-      { name: 'PyTorch', level: 82, category: 'Machine Learning', order: 10 },
-      { name: 'Scikit-learn', level: 95, category: 'Machine Learning', order: 11 },
-      { name: 'Pandas', level: 98, category: 'Machine Learning', order: 12 },
-      { name: 'MongoDB', level: 85, category: 'Databases', order: 13 },
-      { name: 'PostgreSQL', level: 88, category: 'Databases', order: 14 },
-      { name: 'MySQL', level: 82, category: 'Databases', order: 15 },
-      { name: 'Docker', level: 75, category: 'Tools & Technologies', order: 16 },
-      { name: 'Git', level: 92, category: 'Tools & Technologies', order: 17 },
-      { name: 'AWS', level: 78, category: 'Tools & Technologies', order: 18 },
-      { name: 'React', level: 85, category: 'Frameworks', order: 19 },
-      { name: 'Next.js', level: 82, category: 'Frameworks', order: 20 },
-      { name: 'FastAPI', level: 88, category: 'Frameworks', order: 21 },
-      { name: 'Problem Solving', level: 95, category: 'Soft Skills', order: 22 },
-      { name: 'Communication', level: 90, category: 'Soft Skills', order: 23 },
-      { name: 'Team Leadership', level: 85, category: 'Soft Skills', order: 24 }
-    ];
+    const skillGroups: Record<string, string[]> = {
+      'AI & LLM Workflows': ['Prompt engineering', 'AI workflow design', 'LLM output evaluation', 'False-positive / error-rate analysis', 'OpenAI & Gemini APIs'],
+      'Data Engineering & Automation': ['MongoDB aggregation pipelines', 'Python automation', 'Google Apps Script', 'ETL & data cleaning', 'Web scraping (Playwright)'],
+      'BI & Reporting': ['Looker', 'Power BI (PL-300 in progress)', 'Dashboard design', 'Automated email reports', 'Matplotlib'],
+      'Programming': ['Python', 'JavaScript', 'SQL', 'Pandas', 'NumPy'],
+      'Machine Learning': ['scikit-learn', 'TensorFlow', 'Classification models', 'Feature engineering'],
+      'Apps & Deployment': ['Android (Google Play)', 'Firebase', 'Railway', 'GitHub Actions', 'Git'],
+    };
+    const skills = Object.entries(skillGroups).flatMap(([category, names], groupIndex) =>
+      names.map((name, i) => ({ name, level: 0, category, order: groupIndex * 10 + i }))
+    );
 
     for (const skill of skills) {
       await prisma.skill.create({ data: skill });
     }
     console.log(`Created ${skills.length} skills`);
 
-    // Create experiences (Using companies from seed.ts but updated titles/descriptions to be more impactful)
+    // Create experiences (from resume)
     console.log('💼 Creating experiences...');
     const experiences = [
       {
-        title: 'Data And Automation Analyst', // Upgraded title based on Profile Title
+        title: 'AI Pipeline & Prompt Analyst',
         company: 'Rippey AI',
-        location: 'Kathmandu, Nepal',
-        startDate: new Date('2022-03-01'),
+        location: 'Louisville, CO (Remote)',
+        startDate: new Date('2026-05-01'),
         current: true,
-        description: 'Leading AI and data analysis initiatives. Developed an automated reporting system that saved 15 hours of manual work weekly. Architected and deployed deep learning classification systems for customer feedback analysis using TensorFlow and NLP.',
+        description: '• Configure the company\'s proprietary AI system to build automated document workflows for onboarding clients, translating custom business requirements into precise model instructions\n• Design, test and refine prompts with structured prompt-engineering methods to meet client quality standards\n• Reduced false-positive rates to 1.02% and 2% on two client workflows and 3% on a third through iterative, data-driven prompt tuning\n• Evaluate model accuracy and error metrics across client deployments, working with onboarding and engineering teams',
         order: 1,
       },
       {
         title: 'Data Analyst',
-        company: 'Tech Innovations Nepal',
-        location: 'Kathmandu, Nepal',
-        startDate: new Date('2020-06-01'),
-        endDate: new Date('2022-02-28'),
+        company: 'Rippey AI',
+        location: 'Louisville, CO (Remote)',
+        startDate: new Date('2024-11-01'),
+        endDate: new Date('2026-05-01'),
         current: false,
-        description: 'Analyzed business data to identify trends and opportunities. Created interactive dashboards using Tableau and PowerBI. Automated monthly reporting pipelines using Python and SQL.',
+        description: '• Built and optimized complex MongoDB queries and aggregation pipelines for business intelligence and reporting\n• Automated recurring reports with Python, significantly reducing manual effort\n• Built Looker reports and dashboards for real-time monitoring of key metrics used by management\n• Collected, cleaned and transformed large datasets for accurate reporting',
         order: 2,
       },
       {
-        title: 'Junior Data Scientist',
-        company: 'DataMinds',
-        location: 'Kathmandu, Nepal',
-        startDate: new Date('2018-08-01'),
-        endDate: new Date('2020-05-31'),
+        title: 'Automation Analyst',
+        company: 'Rippey AI',
+        location: 'Louisville, CO (Remote)',
+        startDate: new Date('2024-05-01'),
+        endDate: new Date('2024-11-01'),
         current: false,
-        description: 'Assisted in developing predictive models using Python and TensorFlow. Performed extensive data cleaning and preprocessing. Created data visualization reports for stakeholders.',
+        description: '• Built and maintained automated data pipelines with Python and Google Apps Script, reducing manual reporting time\n• Designed MongoDB aggregation pipelines for data processing and analytics\n• Created automated data-visualization systems for real-time business insight\n• Led cross-functional work on process optimization and automation',
         order: 3,
+      },
+      {
+        title: 'Process Analyst',
+        company: 'Rippey AI',
+        location: 'Louisville, CO (Remote)',
+        startDate: new Date('2023-09-01'),
+        endDate: new Date('2024-05-01'),
+        current: false,
+        description: '• Prepared and verified source data, finding and fixing data-quality issues\n• Executed and verified data-extraction scripts, including dashboard email extraction\n• Worked with cross-functional teams to turn data visualizations into recommendations',
+        order: 4,
+      },
+      {
+        title: 'Machine Learning Associate',
+        company: 'Binary Logic Pvt. Ltd.',
+        location: 'Kathmandu, Nepal',
+        startDate: new Date('2023-06-01'),
+        endDate: new Date('2023-08-31'),
+        current: false,
+        description: '• Cleaned and preprocessed datasets for machine learning applications\n• Contributed to model-development code and documented experiments and results',
+        order: 5,
       },
     ];
 
@@ -138,30 +147,19 @@ async function main() {
     }
     console.log('Experience entries created');
 
-    // Create education (From seed.ts)
+    // Create education (from resume)
     console.log('🎓 Creating education...');
     const educations = [
       {
-        institution: 'Tribhuvan University',
-        degree: 'Master of Science',
-        field: 'Computer Science', // specialized in Data Science
-        location: 'Kathmandu, Nepal',
-        startDate: new Date('2016-08-01'),
-        endDate: new Date('2018-05-31'),
+        institution: 'Pokhara University (Crimson College of Technology)',
+        degree: 'Bachelor',
+        field: 'Computer Information Systems (BCIS)',
+        location: 'Butwal, Nepal',
+        startDate: new Date('2017-09-01'),
+        endDate: new Date('2022-08-31'),
         current: false,
-        description: 'Focused on machine learning and data mining. Thesis on "Predictive Analytics for Agricultural Yield in Nepal". Graduated with distinction.',
+        description: 'Coursework in programming, databases, computer architecture, operations management and business research.',
         order: 1,
-      },
-      {
-        institution: 'Kathmandu University',
-        degree: 'Bachelor of Science',
-        field: 'Computer Science',
-        location: 'Dhulikhel, Nepal',
-        startDate: new Date('2012-08-01'),
-        endDate: new Date('2016-05-31'),
-        current: false,
-        description: 'Specialized in software engineering and database systems. Final year project on "Machine Learning for Nepali Language Processing".',
-        order: 2,
       },
     ];
 
@@ -307,6 +305,53 @@ Promo Studio also powers an automated pipeline: news is scraped, rewritten into 
         featured: false,
         tags: ['AI Voice', 'Video Generation', 'Automation', 'ElevenLabs', 'Railway'],
         order: 5
+      },
+      {
+        title: 'Automated Nepali News Reels Pipeline',
+        slug: 'news-reels-automation',
+        description: 'End-to-end automation that scrapes news, rewrites it into short scripts, renders Nepali voice-over Reels and posts them to a Facebook Page every 30 minutes — with no manual steps.',
+        content: `# Automated Nepali News Reels Pipeline
+
+## What it does
+A fully automated content pipeline that runs every 30 minutes, 24/7:
+
+1. **Scrape** — a Playwright scraper collects new posts from public news pages through a residential proxy and writes them to a Google Sheet
+2. **Rewrite** — each story is rephrased into a ~20-second script
+3. **Render** — Promo Studio turns the script into a vertical Reel with a natural Nepali AI voice (ElevenLabs)
+4. **Publish** — the Reel is posted to a Facebook Page through the Graph API, with a photo card as fallback if a render fails
+
+## How it's built
+- Python + Playwright scraper, Google Sheets as the queue
+- Facebook Graph API for publishing
+- Both services scheduled on Railway, so it runs even when my laptop is off
+- Fallbacks at every step so one failure never stops the pipeline
+
+## Skills shown
+Web scraping, scheduling, API integration, error handling and fallbacks, and AI content generation — the same skills I use for business automation.`,
+        tags: ['Automation', 'Python', 'Playwright', 'Facebook Graph API', 'Railway'],
+        featured: true,
+        order: 6
+      },
+      {
+        title: 'Deep Learning Image Classification',
+        slug: 'deep-learning-classification',
+        description: 'CNN models for image classification with automated data preprocessing pipelines.',
+        content: `# Deep Learning Image Classification
+
+**Code:** [GitHub](https://github.com/shishir-py/Classification-using-Deep-learning)
+
+## What it does
+- Designed and trained convolutional neural network (CNN) models for image classification
+- Built automated data-preprocessing pipelines for the training data
+
+## Tech
+Python, TensorFlow, NumPy, Pandas, Jupyter
+
+See also my [machine learning projects collection](https://github.com/shishir-py/ml-projects): regression and classification examples including sales forecasting, machine-failure detection and credit-card fraud detection.`,
+        githubUrl: 'https://github.com/shishir-py/Classification-using-Deep-learning',
+        tags: ['Machine Learning', 'Deep Learning', 'TensorFlow', 'Python'],
+        featured: false,
+        order: 7
       }
     ];
 
@@ -317,52 +362,8 @@ Promo Studio also powers an automated pipeline: news is scraped, rewritten into 
 
     // Create certificates (From seed-final.js)
     console.log('🏆 Creating certificates...');
-    const certificates = [
-      {
-        name: 'Machine Learning Specialization',
-        issuer: 'Stanford University (Coursera)',
-        issueDate: new Date('2023-05-15'),
-        expiryDate: null,
-        credentialId: 'ML-CERT-2023-001',
-        credentialUrl: 'https://coursera.org/verify/specialization/ML123456',
-        description: 'Comprehensive machine learning course covering supervised learning, unsupervised learning, and neural networks.',
-        image: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=400&h=300&fit=crop',
-        order: 1
-      },
-      {
-        name: 'AWS Certified Machine Learning - Specialty',
-        issuer: 'Amazon Web Services',
-        issueDate: new Date('2023-08-20'),
-        expiryDate: new Date('2026-08-20'),
-        credentialId: 'AWS-ML-2023-789',
-        credentialUrl: 'https://aws.amazon.com/verification',
-        description: 'Validates expertise in building, training, tuning, and deploying machine learning models on AWS.',
-        image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&h=300&fit=crop',
-        order: 2
-      },
-      {
-        name: 'Deep Learning Specialization',
-        issuer: 'DeepLearning.AI (Coursera)',
-        issueDate: new Date('2022-12-10'),
-        expiryDate: null,
-        credentialId: 'DL-SPEC-2022-456',
-        credentialUrl: 'https://coursera.org/verify/specialization/DL789012',
-        description: 'Advanced deep learning course covering neural networks, CNNs, RNNs, and transformer architectures.',
-        image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=300&fit=crop',
-        order: 3
-      },
-      {
-        name: 'Google Data Analytics Certificate',
-        issuer: 'Google (Coursera)',
-        issueDate: new Date('2021-09-30'),
-        expiryDate: null,
-        credentialId: 'GDA-2021-321',
-        credentialUrl: 'https://coursera.org/verify/professional-cert/GDA456789',
-        description: 'Professional certificate in data analytics covering data cleaning, analysis, and visualization.',
-        image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=300&fit=crop',
-        order: 4
-      }
-    ];
+    // Add real certificates here once their issue dates are confirmed (e.g. DataCamp Data Analyst Associate)
+    const certificates: any[] = [];
 
     for (const certificate of certificates) {
       await prisma.certificate.create({ data: certificate });
@@ -371,215 +372,8 @@ Promo Studio also powers an automated pipeline: news is scraped, rewritten into 
 
     // Create blog posts (From seed-final.js - rich content)
     console.log('📝 Creating blog posts...');
-    const posts = [
-      {
-        title: 'The Future of Machine Learning in Nepal: Opportunities and Challenges',
-        slug: 'future-machine-learning-nepal',
-        excerpt: 'Exploring the potential of machine learning in Nepal\'s context, examining current opportunities, challenges, and the path forward for AI adoption in various sectors.',
-        content: `# The Future of Machine Learning in Nepal: Opportunities and Challenges
-
-## Introduction
-
-Nepal stands at a unique crossroads in the digital revolution. While the country faces traditional development challenges, it also possesses tremendous potential to leapfrog technological barriers through strategic adoption of machine learning and artificial intelligence.
-
-## Current Landscape
-
-### Opportunities
-1. **Agriculture**: With 65% of the population dependent on agriculture, ML can revolutionize crop prediction, yield optimization, and market analysis
-2. **Healthcare**: Remote diagnostics and predictive healthcare models can address the shortage of medical professionals
-3. **Education**: Personalized learning systems can overcome geographical barriers
-4. **Tourism**: Intelligent recommendation systems and predictive analytics for tourism planning
-5. **Financial Services**: ML-powered financial inclusion and risk assessment
-
-### Success Stories
-- **Digital Payment Systems**: The rapid adoption of digital payments shows Nepal's readiness for technological change
-- **Hydropower Optimization**: ML models for predicting water flow and optimizing energy production
-- **Disaster Management**: Early warning systems using satellite data and ML algorithms
-
-## Challenges
-
-### Infrastructure
-- Limited internet connectivity in rural areas
-- Insufficient computing infrastructure
-- Power supply inconsistencies
-
-### Human Resources
-- Shortage of skilled ML practitioners
-- Limited specialized educational programs
-- Brain drain to international markets
-
-### Data Availability
-- Lack of structured datasets
-- Data privacy and security concerns
-- Limited government data accessibility
-
-## Recommendations
-
-1. **Government Initiatives**
-   - Establish national AI strategy
-   - Invest in digital infrastructure
-   - Create data sharing policies
-
-2. **Educational Reforms**
-   - Integrate ML/AI in university curricula
-   - Establish research centers
-   - Industry-academia partnerships
-
-3. **Private Sector Engagement**
-   - Encourage ML startups
-   - Corporate training programs
-   - International collaborations
-
-## Conclusion
-
-Nepal has the potential to become a significant player in the ML ecosystem. With proper planning, investment in education and infrastructure, and strategic partnerships, the country can harness the power of machine learning to solve its unique challenges and create new opportunities for economic growth.
-
-The journey requires collective effort from government, academia, and industry, but the potential rewards – improved healthcare, increased agricultural productivity, better education, and enhanced disaster preparedness – make this investment crucial for Nepal's future.`,
-        coverImage: 'https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=800&h=600&fit=crop',
-        tags: ['Machine Learning', 'Nepal', 'AI', 'Technology', 'Development'],
-        published: true,
-        views: 1247,
-      },
-      {
-        title: 'Data Visualization Best Practices: Making Data Tell Compelling Stories',
-        slug: 'data-visualization-best-practices',
-        excerpt: 'A comprehensive guide to creating effective data visualizations that communicate insights clearly and drive decision-making.',
-        content: `# Data Visualization Best Practices: Making Data Tell Compelling Stories
-
-## Why Data Visualization Matters
-
-In our data-driven world, the ability to transform complex datasets into clear, actionable insights is invaluable. Effective data visualization bridges the gap between raw data and understanding, enabling stakeholders to make informed decisions quickly.
-
-## Core Principles
-
-### 1. Know Your Audience
-- **Executive Level**: High-level summaries, key metrics, trends
-- **Analysts**: Detailed breakdowns, drill-down capabilities
-- **General Public**: Simple, intuitive charts with clear messages
-
-### 2. Choose the Right Chart Type
-- **Bar Charts**: Comparing categories
-- **Line Charts**: Showing trends over time
-- **Scatter Plots**: Exploring relationships
-- **Heatmaps**: Displaying patterns in large datasets
-- **Geographic Maps**: Location-based data
-
-### 3. Design for Clarity
-- Use consistent color schemes
-- Avoid chart junk (unnecessary decorative elements)
-- Ensure adequate white space
-- Make text readable (appropriate font sizes)
-- Include clear titles and labels
-
-## Advanced Techniques
-
-### Interactive Dashboards
-Modern data visualization tools allow for:
-- **Filtering**: Users can focus on specific data subsets
-- **Drill-down**: Navigate from summary to detailed views
-- **Real-time Updates**: Display live data streams
-- **Cross-filtering**: Selections in one chart affect others
-
-### Color Psychology in Data Viz
-- **Red**: Urgency, danger, negative values
-- **Green**: Success, positive trends, go-ahead
-- **Blue**: Trust, stability, neutral information
-- **Orange**: Caution, moderate priority
-- **Gray**: Supporting information, inactive states
-
-## Tools and Technologies
-
-### Popular Visualization Libraries
-1. **Python**
-   - Matplotlib: Foundation library for plotting
-   - Seaborn: Statistical data visualization
-   - Plotly: Interactive web-based visualizations
-   - Bokeh: Interactive visualization for web applications
-
-2. **R**
-   - ggplot2: Grammar of graphics implementation
-   - Shiny: Interactive web applications
-   - Leaflet: Interactive maps
-
-3. **JavaScript**
-   - D3.js: Data-driven documents
-   - Chart.js: Simple yet flexible charting
-   - Highcharts: Feature-rich charting library
-
-## Conclusion
-
-Effective data visualization is both an art and a science. It requires understanding of design principles, knowledge of appropriate tools, and most importantly, deep empathy for the end user's needs and context.`,
-        coverImage: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=600&fit=crop',
-        tags: ['Data Visualization', 'Analytics', 'Design', 'Best Practices', 'Storytelling'],
-        published: true,
-        views: 892,
-      },
-      {
-        title: 'Building Scalable Machine Learning Pipelines: From Development to Production',
-        slug: 'scalable-ml-pipelines',
-        excerpt: 'Learn how to design and implement robust machine learning pipelines that can handle real-world scale and complexity.',
-        content: `# Building Scalable Machine Learning Pipelines: From Development to Production
-
-## Introduction
-
-Moving machine learning models from development to production is one of the most challenging aspects of data science. This guide covers the essential components and best practices for building scalable ML pipelines that work in real-world scenarios.
-
-## Pipeline Architecture
-
-### Core Components
-
-1. **Data Ingestion**
-   - Batch processing systems
-   - Real-time streaming
-   - Data validation and quality checks
-   - Schema evolution handling
-
-2. **Feature Engineering**
-   - Feature stores for consistency
-   - Automated feature generation
-   - Feature versioning and lineage
-   - Real-time feature computation
-
-3. **Model Training**
-   - Automated hyperparameter tuning
-   - Cross-validation strategies
-   - Model versioning and registry
-   - Distributed training capabilities
-
-4. **Model Deployment**
-   - A/B testing frameworks
-   - Canary deployments
-   - Load balancing and scaling
-   - Rollback mechanisms
-
-5. **Monitoring and Observability**
-   - Performance monitoring
-   - Data drift detection
-   - Model degradation alerts
-   - Business metric tracking
-
-## Technology Stack
-
-### Cloud Platforms
-- **AWS**: SageMaker, Lambda, Kinesis
-- **Google Cloud**: AI Platform, DataFlow, BigQuery ML
-- **Azure**: Machine Learning Studio, Data Factory
-
-### Open Source Tools
-- **Orchestration**: Airflow, Prefect, Kubeflow
-- **Feature Stores**: Feast, Tecton, Hopsworks
-- **Model Serving**: MLflow, Seldon, KServe
-- **Monitoring**: Evidently AI, Whylabs, Fiddler
-
-## Conclusion
-
-Building scalable ML pipelines requires careful consideration of architecture, tooling, and operational practices. The key is to start simple and evolve incrementally, always keeping production requirements in mind.`,
-        coverImage: 'https://images.unsplash.com/photo-1518432031352-d6fc5c10da5a?w=800&h=600&fit=crop',
-        tags: ['Machine Learning', 'MLOps', 'Scalability', 'Production', 'DevOps'],
-        published: false,
-        views: 0,
-      }
-    ];
+    // Placeholder blog posts removed; add real posts here
+    const posts: any[] = [];
 
     for (const post of posts) {
       await prisma.post.create({ data: post });

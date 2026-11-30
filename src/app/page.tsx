@@ -6,7 +6,6 @@ import { EnhancedSkillsSection } from '../components/EnhancedSkillsSection';
 import { EnhancedProjectsSection } from '../components/EnhancedProjectsSection';
 import { EnhancedExperienceSection } from '../components/EnhancedExperienceSection';
 import { EnhancedEducationSection } from '../components/EnhancedEducationSection';
-import { EnhancedBlogSection } from '../components/EnhancedBlogSection';
 
 export default async function Home() {
   return (
@@ -17,20 +16,17 @@ export default async function Home() {
       {/* Hero Section */}
       <EnhancedHeroSection />
 
-      {/* Skills Section */}
-      <EnhancedSkillsSection />
-
       {/* Experience Section */}
       <EnhancedExperienceSection />
 
       {/* Projects Section */}
       <EnhancedProjectsSection />
 
+      {/* Skills Section */}
+      <EnhancedSkillsSection />
+
       {/* Education Section */}
       <EnhancedEducationSection />
-
-      {/* Blog Section */}
-      <EnhancedBlogSection />
 
       <Footer />
     </main>

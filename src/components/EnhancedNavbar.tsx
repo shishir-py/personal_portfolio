@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Home, User, Briefcase, FileText, Mail, ExternalLink } from 'lucide-react';
+import { Menu, X, Home, User, Briefcase, Mail, ExternalLink } from 'lucide-react';
 import { useProfile } from '@/contexts/ProfileContext';
 
 export function Navbar() {
@@ -50,7 +50,6 @@ export function Navbar() {
     { title: 'Home', path: '/', icon: Home },
     { title: 'About', path: '/about', icon: User },
     { title: 'Projects', path: '/projects', icon: Briefcase },
-    { title: 'Blog', path: '/blog', icon: FileText },
     { title: 'Contact', path: '/contact', icon: Mail },
   ];
 

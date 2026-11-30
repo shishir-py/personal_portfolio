@@ -12,18 +12,17 @@ export async function GET(request: NextRequest) {
       profile = await prisma.profile.create({
         data: {
           fullName: 'Tara Prasad Pandey',
-          title: 'Senior Data Scientist & AI Engineer',
-          bio: 'Passionate data scientist with 5+ years of experience in machine learning, artificial intelligence, and data analytics. Skilled in Python, R, TensorFlow, and cloud platforms.',
+          title: 'AI Pipeline & Data Automation Analyst',
+          bio: 'I build AI workflows, data pipelines and automated reporting for a US AI document-automation company, and ship my own AI tools and Android apps.',
           shortBio: 'Data Scientist & AI Engineer with expertise in ML and analytics',
           location: 'Kathmandu, Nepal',
-          email: 'tara.prasad@example.com',
+          email: 'sheahead22@gmail.com',
           phone: '+977 9841234567',
           profilePic: '/1000079466.jpg',
           resume: '/tara_prasad_cv.pdf',
           socialLinks: {
-            linkedin: 'https://linkedin.com/in/taraprasad',
-            github: 'https://github.com/taraprasad',
-            twitter: 'https://twitter.com/taraprasad'
+            linkedin: 'https://linkedin.com/in/brainwave1999/',
+            github: 'https://github.com/shishir-py',
           }
         }
       });
@@ -52,11 +51,11 @@ export async function PUT(request: NextRequest) {
       profile = await prisma.profile.create({
         data: {
           fullName: data.fullName || 'Tara Prasad Pandey',
-          title: data.title || 'Senior Data Scientist & AI Engineer',
+          title: data.title || 'AI Pipeline & Data Automation Analyst',
           bio: data.bio || 'Passionate data scientist with expertise in ML and analytics.',
           shortBio: data.shortBio || 'Data Scientist & AI Engineer',
           location: data.location || 'San Francisco, CA',
-          email: data.email || 'tara.prasad@example.com',
+          email: data.email || 'sheahead22@gmail.com',
           phone: data.phone,
           profilePic: data.profilePic || '/1000079466.jpg',
           resume: data.resume || '/tara_prasad_cv.pdf',

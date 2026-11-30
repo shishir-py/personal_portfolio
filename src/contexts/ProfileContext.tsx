@@ -7,7 +7,7 @@ import { Profile } from '@prisma/client';
 const defaultProfile: Partial<Profile> = {
     fullName: 'Tara Prasad Pandey',
     title: 'Data Scientist & ML Engineer',
-    email: 'tara.prasad@example.com',
+    email: 'sheahead22@gmail.com',
     location: 'Kathmandu, Nepal',
     bio: 'Expert Data Scientist and Machine Learning Engineer',
     socialLinks: {}

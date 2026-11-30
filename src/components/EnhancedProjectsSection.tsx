@@ -5,8 +5,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ExternalLink, Github, Eye, Filter, X } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { LikeButton } from './LikeButton';
-import { FeedbackSection } from './FeedbackSection';
 
 interface Project {
   id: string;
@@ -30,7 +28,14 @@ export const EnhancedProjectsSection = () => {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [loading, setLoading] = useState(true);
 
-  const categories = ['All', 'Web Development', 'Data Science', 'Machine Learning', 'Automation'];
+  const categories = ['All', 'AI & Automation', 'Mobile Apps', 'Data & ML'];
+
+  // Map API fields (coverImage, demoUrl, tags) to what the cards render
+  const categorize = (tags: string[] = []) => {
+    if (tags.includes('Android')) return 'Mobile Apps';
+    if (tags.some(t => ['Machine Learning', 'Deep Learning', 'Data Analysis'].includes(t))) return 'Data & ML';
+    return 'AI & Automation';
+  };
 
   useEffect(() => {
     const fetchProjects = async () => {
@@ -46,8 +51,16 @@ export const EnhancedProjectsSection = () => {
           projectsArray = data;
         }
 
-        setProjects(projectsArray);
-        setFilteredProjects(projectsArray);
+        const normalized = projectsArray.map((p: any) => ({
+          ...p,
+          image: p.image || p.coverImage || '',
+          liveUrl: p.liveUrl || p.demoUrl,
+          technologies: p.technologies || p.tags || [],
+          category: categorize(p.tags || p.technologies || []),
+        }));
+
+        setProjects(normalized);
+        setFilteredProjects(normalized);
       } catch (error) {
         console.error('Error fetching projects:', error);
         setProjects([]);
@@ -129,7 +142,7 @@ export const EnhancedProjectsSection = () => {
             Featured Projects
           </h2>
           <p className="text-gray-300 text-lg max-w-3xl mx-auto mb-8">
-            A showcase of my work in data science, machine learning, and web development
+            Real products I've designed, built and shipped — AI automation tools and Android apps live on Google Play
           </p>
 
           {/* Category Filter */}
@@ -253,20 +266,23 @@ export const EnhancedProjectsSection = () => {
                   </div>
 
                   <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-700/50">
-                    <div className="flex items-center gap-4">
-                      <LikeButton id={project.id} initialLikes={project.likes || 0} type="project" />
-                      <div className="flex items-center gap-1 text-gray-400 text-sm">
-                        <span className="font-medium">{project._count?.comments || 0}</span>
-                        <span>comments</span>
-                      </div>
-                    </div>
+                    {project.liveUrl ? (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-sm font-medium text-gray-300 hover:text-white flex items-center gap-1"
+                      >
+                        {project.liveUrl.includes('play.google.com') ? 'Get it on Google Play' : 'Visit live site'}
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
+                    ) : <span />}
 
                     <Link
                       href={`/projects/${project.id || 'unknown'}`}
                       className="text-primary-400 hover:text-primary-300 font-medium text-sm flex items-center gap-1"
                     >
-                      Learn More
-                      <ExternalLink className="w-4 h-4" />
+                      Case study →
                     </Link>
                   </div>
                 </div>
@@ -306,9 +322,6 @@ export const EnhancedProjectsSection = () => {
         </motion.div>
       </div>
 
-      <div className="mt-20">
-        <FeedbackSection />
-      </div>
     </section>
   );
 };
