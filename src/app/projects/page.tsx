@@ -278,7 +278,7 @@ export default function ProjectsPage() {
                           alt={project.title}
                           width={400}
                           height={225}
-                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                          className="w-full h-full object-contain p-8 group-hover:scale-110 transition-transform duration-500"
                         />
                       ) : (
                         <div className="text-gray-500 text-4xl">📊</div>

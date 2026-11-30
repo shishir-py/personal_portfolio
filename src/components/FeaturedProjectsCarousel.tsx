@@ -81,12 +81,12 @@ export function FeaturedProjectsCarousel() {
     <div className="relative overflow-hidden rounded-xl bg-dark-100 shadow-xl">
       <div className="grid grid-cols-1 md:grid-cols-2">
         {/* Image section */}
-        <div className="relative h-[300px] md:h-[400px]">
+        <div className="relative h-[300px] md:h-[400px] bg-gradient-to-br from-gray-700 to-gray-800">
           <Image
             src={currentProject.coverImage || '/assets/projects/placeholder.jpg'}
             alt={currentProject.title}
             fill
-            className="object-cover"
+            className="object-contain p-12"
             priority
           />
           <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-dark-300/80 to-transparent md:bg-none"></div>
