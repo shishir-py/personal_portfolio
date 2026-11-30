@@ -36,16 +36,16 @@ export default function ContactPage() {
     {
       icon: Mail,
       title: 'Email',
-      value: profile.email || 'tara.prasad@example.com',
+      value: profile.email || 'sheahead22@gmail.com',
       description: 'Send me an email anytime',
-      link: `mailto:${profile.email || 'tara.prasad@example.com'}`
+      link: `mailto:${profile.email || 'sheahead22@gmail.com'}`
     },
     {
       icon: Phone,
       title: 'Phone',
-      value: profile.phone || '+977 9841234567',
+      value: profile.phone || '+977 9840767538',
       description: 'Mon-Fri from 9am to 6pm',
-      link: `tel:${(profile.phone || '+9779841234567').replace(/\s/g, '')}`
+      link: `tel:${(profile.phone || '+9779840767538').replace(/\s/g, '')}`
     },
     {
       icon: MapPin,

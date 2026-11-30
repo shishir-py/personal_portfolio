@@ -87,17 +87,17 @@ export const EnhancedHeroSection = () => {
 
               <motion.div variants={itemVariants} className="space-y-2">
                 <h2 className="text-xl sm:text-2xl lg:text-3xl font-medium text-gray-200">
-                  {profile.title || 'Data Scientist & ML Engineer'}
+                  {profile.title || 'AI Pipeline & Data Automation Analyst'}
                 </h2>
                 <div className="flex flex-wrap gap-3 text-sm text-gray-400">
                   <span className="px-3 py-1 bg-primary-500/20 rounded-full border border-primary-500/30">
-                    Data Analysis
+                    Data Automation
                   </span>
                   <span className="px-3 py-1 bg-purple-500/20 rounded-full border border-purple-500/30">
-                    Machine Learning
+                    AI / LLM Workflows
                   </span>
                   <span className="px-3 py-1 bg-blue-500/20 rounded-full border border-blue-500/30">
-                    Automation
+                    Dashboards & Reporting
                   </span>
                 </div>
               </motion.div>
@@ -107,8 +107,25 @@ export const EnhancedHeroSection = () => {
               variants={itemVariants}
               className="text-lg text-gray-400 mb-8 leading-relaxed max-w-2xl"
             >
-              {profile.bio || 'Passionate about transforming data into actionable insights and building intelligent systems that solve real-world problems. Specializing in machine learning, deep learning, and advanced analytics with a focus on innovation and impact.'}
+              {(profile.bio || '').split('\n')[0] || 'I build AI workflows, data pipelines and automated reporting for a US AI document-automation company — and ship my own AI tools and Android apps.'}
             </motion.p>
+
+            <motion.div
+              variants={itemVariants}
+              className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl"
+            >
+              {[
+                { value: '3+ yrs', label: 'at a US AI company' },
+                { value: '1–3%', label: 'false-positive rate on client AI workflows' },
+                { value: '3', label: 'apps live on Google Play' },
+                { value: '2', label: 'AI web products live' },
+              ].map((stat) => (
+                <div key={stat.label} className="bg-dark-100/60 border border-gray-700/50 rounded-xl p-3">
+                  <div className="text-xl sm:text-2xl font-bold text-primary-400">{stat.value}</div>
+                  <div className="text-xs text-gray-400 leading-snug">{stat.label}</div>
+                </div>
+              ))}
+            </motion.div>
 
             <motion.div
               variants={itemVariants}
@@ -144,7 +161,7 @@ export const EnhancedHeroSection = () => {
             >
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4" />
-                <span>Available for new projects</span>
+                <span>Open to remote data &amp; AI automation roles and freelance projects</span>
               </div>
               <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
             </motion.div>

@@ -44,10 +44,10 @@ export default function AboutPage() {
   }, []);
 
   const achievements = [
-    { icon: Award, title: 'Certified Data Scientist', description: 'Advanced certification in data science and analytics' },
-    { icon: Users, title: '50+ Projects Completed', description: 'Successfully delivered projects across various industries' },
-    { icon: Coffee, title: '1000+ Coffee Cups', description: 'Fueled by coffee and passion for data' },
-    { icon: Heart, title: 'Community Contributor', description: 'Active contributor to open-source projects' }
+    { icon: Award, title: '3 Promotions in 3 Years', description: 'Process Analyst → Automation Analyst → Data Analyst → AI Pipeline Analyst at Rippey AI' },
+    { icon: Users, title: '1–3% False-Positive Rate', description: 'Achieved on client AI document workflows through data-driven prompt tuning' },
+    { icon: Coffee, title: '3 Apps on Google Play', description: 'Ship It, Mero Khata and Loksewa Pro — designed, built and published end to end' },
+    { icon: Heart, title: 'DataCamp Certified', description: 'Data Analyst Associate certification; Kaggle Competitions Contributor' }
   ];
 
   return (
@@ -104,9 +104,8 @@ export default function AboutPage() {
                         </p>
 
                         <p>
-                          With over 5 years of experience in the field, I've had the privilege of working on diverse projects
-                          ranging from predictive analytics for healthcare to automation systems for financial services.
-                          I believe in the power of data to drive positive change in the world.
+                          For the past three years I've worked remotely for Rippey AI, a US document-automation company,
+                          building data pipelines, automated reporting and client-specific AI workflows.
                         </p>
 
                         <p>
@@ -124,7 +123,7 @@ export default function AboutPage() {
                     </div>
                     <div className="flex items-center gap-2 text-gray-400">
                       <Calendar className="w-4 h-4" />
-                      <span>5+ Years Experience</span>
+                      <span>3+ Years Experience</span>
                     </div>
                   </div>
                 </div>

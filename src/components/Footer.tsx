@@ -40,11 +40,6 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/blog" className="text-sm hover:text-primary-400 transition-colors">
-                  Blog
-                </Link>
-              </li>
-              <li>
                 <Link href="/contact" className="text-sm hover:text-primary-400 transition-colors">
                   Contact
                 </Link>

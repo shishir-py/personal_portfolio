@@ -71,7 +71,7 @@ export const EnhancedExperienceSection = () => {
                         Professional Experience
                     </h2>
                     <p className="text-gray-300 text-lg max-w-3xl mx-auto">
-                        My journey through the tech industry, building impactful solutions and leading teams.
+                        Three years at Rippey AI, a US document-automation company — promoted from Process Analyst to AI Pipeline Analyst.
                     </p>
                 </motion.div>
 
@@ -95,10 +95,8 @@ export const EnhancedExperienceSection = () => {
 
                                 {/* Content */}
                                 <div className="flex-1 md:w-1/2">
-                                    <div className={`bg-dark-200 p-6 rounded-2xl border border-gray-700/50 hover:border-primary-500/30 transition-all duration-300 ${index % 2 === 0 ? 'md:text-left' : 'md:text-right'
-                                        }`}>
-                                        <div className={`flex items-center gap-3 mb-2 ${index % 2 === 0 ? 'md:justify-start' : 'md:justify-end'
-                                            }`}>
+                                    <div className={`bg-dark-200 p-6 rounded-2xl border border-gray-700/50 hover:border-primary-500/30 transition-all duration-300 text-left`}>
+                                        <div className={`flex items-center gap-3 mb-2 md:justify-start`}>
                                             <h3 className="text-xl font-bold text-white">{exp.title}</h3>
                                             {exp.current && (
                                                 <span className="px-2 py-1 text-xs bg-primary-500/20 text-primary-400 rounded-full border border-primary-500/30">
@@ -107,14 +105,12 @@ export const EnhancedExperienceSection = () => {
                                             )}
                                         </div>
 
-                                        <div className={`flex items-center gap-2 text-primary-400 font-medium mb-4 ${index % 2 === 0 ? 'md:justify-start' : 'md:justify-end'
-                                            }`}>
+                                        <div className={`flex items-center gap-2 text-primary-400 font-medium mb-4 md:justify-start`}>
                                             <Building2 size={16} />
                                             <span>{exp.company}</span>
                                         </div>
 
-                                        <div className={`flex flex-wrap gap-4 text-sm text-gray-400 mb-4 ${index % 2 === 0 ? 'md:justify-start' : 'md:justify-end'
-                                            }`}>
+                                        <div className={`flex flex-wrap gap-4 text-sm text-gray-400 mb-4 md:justify-start`}>
                                             <div className="flex items-center gap-1">
                                                 <Calendar size={14} />
                                                 <span>
