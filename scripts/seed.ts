@@ -174,152 +174,139 @@ async function main() {
     console.log('🚀 Creating projects...');
     const projects = [
       {
-        title: 'Nepal Tourism Analytics Dashboard',
-        slug: 'nepal-tourism-analytics',
-        description: 'Comprehensive analytics platform for tourism data in Nepal featuring interactive charts, real-time statistics, and predictive modeling.',
-        content: `# Nepal Tourism Analytics Dashboard
+        title: 'NeuronClip — AI Video Clipping',
+        slug: 'neuronclip',
+        description: 'Web app that turns long videos (podcasts, interviews, streams) into short vertical clips with captions, branding and ready-to-post text for Reels, Shorts and Facebook.',
+        content: `# NeuronClip
 
-## Overview
-A comprehensive analytics platform built to analyze tourism patterns, visitor demographics, and economic impact of tourism in Nepal. The dashboard provides real-time insights and predictive analytics to support tourism policy decisions.
+**Live:** [neuronclip.com](https://neuronclip.com)
 
-## Features
-- Interactive data visualizations using Plotly and D3.js
-- Real-time tourism statistics
-- Predictive models for tourist arrivals
-- Economic impact analysis
-- Seasonal trend analysis
-- Geographic distribution mapping
+## What it does
+NeuronClip turns long videos — podcasts, interviews, streams and talks — into short vertical clips that are ready to post.
 
-## Technologies Used
-- **Backend**: Python, FastAPI, PostgreSQL
-- **Frontend**: Streamlit, Plotly, D3.js
-- **ML**: Scikit-learn, Prophet, Pandas
-- **Data Sources**: Nepal Tourism Board, World Bank Data
+- AI picks the strongest moments from the video
+- Reframes each clip for vertical (9:16) video
+- Adds animated captions and your logo
+- Writes the title, caption and hashtags for each platform (Instagram Reels, YouTube Shorts, Facebook)
+- You review and approve clips before posting
 
-## Impact
-- Helped identify peak tourism seasons with 95% accuracy
-- Provided insights that influenced national tourism policies
-- Reduced data analysis time by 60% for tourism stakeholders`,
-        coverImage: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=800&h=600&fit=crop',
-        githubUrl: 'https://github.com/taraprasad/nepal-tourism-analytics',
-        demoUrl: 'https://nepal-tourism-dashboard.streamlit.app',
+## How it's built
+- Web app with an AI clip-suggestion pipeline and automated video rendering
+- Hosted on Railway with a custom domain behind Cloudflare
+
+## Why I built it
+Clipping long videos by hand takes hours. NeuronClip automates the repetitive part so creators only make the final call.`,
+        coverImage: 'https://neuronclip.com/logo.png',
+        demoUrl: 'https://neuronclip.com',
         featured: true,
-        tags: ['Python', 'Streamlit', 'Plotly', 'Machine Learning', 'Data Analysis'],
+        tags: ['AI', 'Video Automation', 'Web App', 'Railway', 'SaaS'],
         order: 1
       },
       {
-        title: 'AI-Powered Crop Prediction System',
-        slug: 'ai-crop-prediction',
-        description: 'Machine learning system for predicting optimal crop yields based on weather patterns, soil conditions, and historical agricultural data.',
-        content: `# AI-Powered Crop Prediction System
+        title: 'Ship It: Couple & Love Test',
+        slug: 'ship-it',
+        description: 'Android app live on Google Play: a love calculator with shareable cards, plus a private space for couples with games, love notes and a shared memory tree.',
+        content: `# Ship It: Couple & Love Test
 
-## Problem Statement
-Farmers in Nepal face challenges in crop selection and yield prediction due to unpredictable weather patterns and limited access to scientific farming guidance.
+**Get it on Google Play:** [Ship It](https://play.google.com/store/apps/details?id=app.shipit.love)
 
-## Solution
-Developed an AI system that analyzes multiple factors to predict optimal crops and expected yields:
-- Weather data analysis
-- Soil condition assessment  
-- Historical yield patterns
-- Market price trends
+## What it does
+- **Love calculator:** enter two names and birthdays to get a love percentage, a ship name, a verdict and a card to share
+- Relationship types: couple, crush, married, best friends or siblings — plus a "toxic meter"
+- **Couple space:** track days together, play couple games, send love notes and gifts, and grow a memory tree of the relationship
 
-## Technical Implementation
-- **Data Collection**: IoT sensors, satellite imagery, weather APIs
-- **ML Models**: Random Forest, XGBoost, Neural Networks
-- **Features**: 45+ engineered features from weather, soil, and market data
-- **Accuracy**: 87% accuracy in crop yield prediction
-
-## Results
-- Helped 500+ farmers increase yield by average 25%
-- Reduced crop failure rates by 40%
-- Improved farmer income by 30% on average`,
-        coverImage: 'https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=800&h=600&fit=crop',
-        githubUrl: 'https://github.com/taraprasad/crop-prediction-ml',
-        demoUrl: 'https://crop-predictor.herokuapp.com',
+## How it's built
+- Android app published to Google Play in all countries
+- Backend API hosted on Railway
+- Firebase push notifications and AdMob monetization
+- Release builds automated with GitHub Actions`,
+        coverImage: 'https://play-lh.googleusercontent.com/z74ssrhmT9zPQ5Rlq3JTfBi4CpxFLdAFB56tbj4xtjI1RBI706GTuPYvchrEE8YhHJSw3tyv3IiWyF9fMIIK=s512-rw',
+        demoUrl: 'https://play.google.com/store/apps/details?id=app.shipit.love',
         featured: true,
-        tags: ['Python', 'TensorFlow', 'Scikit-learn', 'IoT', 'Agriculture'],
+        tags: ['Android', 'Google Play', 'Firebase', 'AdMob', 'Railway'],
         order: 2
       },
       {
-        title: 'COVID-19 Impact Analysis Nepal',
-        slug: 'covid-impact-analysis',
-        description: 'Comprehensive data analysis of COVID-19 impact on various sectors in Nepal with predictive modeling for recovery scenarios.',
-        content: `# COVID-19 Impact Analysis Nepal
+        title: 'Mero Khata: Expense Tracker',
+        slug: 'mero-khata',
+        description: 'Privacy-first Android expense tracker for Nepal that turns bank and wallet SMS into transactions — fully offline and encrypted.',
+        content: `# Mero Khata (मेरो खाता)
 
-## Project Overview
-A comprehensive analysis project to understand and visualize the impact of COVID-19 on various sectors in Nepal including health, economy, education, and tourism.
+**Get it on Google Play:** [Mero Khata](https://play.google.com/store/apps/details?id=app.merokhata.tracker)
 
-## Data Sources
-- Ministry of Health and Population Nepal
-- Nepal Rastra Bank economic data
-- World Health Organization
-- Our World in Data
-- Custom surveys and data collection
+## What it does
+Mero Khata keeps track of your money without sending it anywhere.
 
-## Analysis Components
-1. **Epidemiological Analysis**: Case trends, mortality rates, vaccination progress
-2. **Economic Impact**: GDP analysis, employment effects, business closures
-3. **Healthcare System**: Hospital capacity, resource allocation
-4. **Social Impact**: Education disruption, mental health indicators
+- Reads bank and wallet SMS on the phone and turns them into transactions you review — Global IME, Nabil, Machhapuchchhre (MBL) and many other banks and wallets are recognised
+- Nothing is added until you confirm it
+- Skips OTPs, verification codes, promotions and personal messages
 
-## Key Insights
-- Identified critical periods requiring intervention
-- Predicted recovery timelines for different sectors
-- Provided policy recommendations based on data analysis
+## Private by design
+- No internet permission, no account, no ads, no analytics
+- Encrypted on-device database (AES-256) and encrypted backups
+- Optional app lock with fingerprint or password
 
-## Technical Stack
-- **Analysis**: Python, Pandas, NumPy, SciPy
-- **Visualization**: Matplotlib, Seaborn, Plotly
-- **Web Dashboard**: Streamlit
-- **Statistical Testing**: R, Stan for Bayesian analysis`,
-        coverImage: 'https://images.unsplash.com/photo-1584036561566-baf8f5f1b144?w=800&h=600&fit=crop',
-        githubUrl: 'https://github.com/taraprasad/covid-analysis-nepal',
-        demoUrl: null,
-        featured: false,
-        tags: ['Python', 'Data Analysis', 'Statistics', 'Public Health', 'R'],
+## Made for Nepal
+- Dates in Bikram Sambat (BS) or AD, with reports by BS month and year
+- NPR amounts and Nepali bank formats
+
+## Technical highlights
+- SMS parsing rules that extract amount, account, type and merchant from many bank formats
+- Release builds automated with GitHub Actions`,
+        coverImage: 'https://play-lh.googleusercontent.com/Bf83aE1yQoFTC5fIyMvaF8Ty0Efowa_XBGBHKp_VAFDjUx3QOYe71oTm--Yn_ZsjsMArJE8RuHf8sEvUpstKKQ=s512-rw',
+        githubUrl: 'https://github.com/shishir-py/mero_khata-releases-',
+        demoUrl: 'https://play.google.com/store/apps/details?id=app.merokhata.tracker',
+        featured: true,
+        tags: ['Android', 'Data Extraction', 'SMS Parsing', 'Privacy', 'Google Play'],
         order: 3
       },
       {
-        title: 'Nepali Text Classification System',
-        slug: 'nepali-text-classification',
-        description: 'Deep learning model for classifying Nepali text documents into categories with support for news, social media, and academic content.',
-        content: `# Nepali Text Classification System
+        title: 'Loksewa Pro: Lok Sewa Tayari',
+        slug: 'loksewa-pro',
+        description: 'Exam prep app for Nepal\'s Public Service Commission and bank exams, with syllabus-wise practice, timed mock tests with negative marking, and offline study.',
+        content: `# Loksewa Pro
 
-## Overview
-A deep learning-based text classification system specifically designed for Nepali language content. The system can classify text into multiple categories and sentiment analysis.
+**Get it on Google Play:** [Loksewa Pro](https://play.google.com/store/apps/details?id=np.loksewapro.app)
 
-## Challenges
-- Limited Nepali language datasets
-- Complex grammar and multiple writing systems
-- Lack of pre-trained models for Nepali
+## What it does
+A complete preparation app for Nepal's Public Service Commission (PSC) and bank exams: Kharidar, Nayab Subba, Section Officer (Adhikrit), Nepal Rastra Bank (NRB) and commercial banks.
 
-## Solution
-1. **Data Collection**: Scraped and curated 50,000+ Nepali text samples
-2. **Preprocessing**: Custom tokenization for Devanagari script
-3. **Model Architecture**: LSTM-based neural network with attention mechanism
-4. **Fine-tuning**: Transfer learning from multilingual BERT
+- Chapter-by-chapter practice across the syllabus: General Knowledge, Constitution of Nepal, history, geography, science, public management, IQ, maths, Nepali, English, computer and banking
+- Timed mock tests with negative marking
+- Works offline
 
-## Features
-- Text classification (News, Social Media, Academic, etc.)
-- Sentiment analysis (Positive, Negative, Neutral)
-- Named Entity Recognition for Nepali
-- API for easy integration
-
-## Performance
-- 92% accuracy on text classification
-- 89% accuracy on sentiment analysis
-- Processing speed: 1000 documents/minute
-
-## Applications
-- News categorization for media houses
-- Social media monitoring
-- Academic research tool`,
-        coverImage: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&h=600&fit=crop',
-        githubUrl: 'https://github.com/taraprasad/nepali-text-classification',
-        demoUrl: 'https://nepali-nlp-api.herokuapp.com',
+*Independent study material — not affiliated with the Public Service Commission or the Government of Nepal.*`,
+        coverImage: 'https://play-lh.googleusercontent.com/V_A2tdVUEAZjvowPgi32-rWEzERfsuuVaHxo3W2QMBxiG7oJnsvLzbMhyCmU4YUdQPz7tVzoWGhNVpUP3Ux5xcg=s512-rw',
+        demoUrl: 'https://play.google.com/store/apps/details?id=np.loksewapro.app',
         featured: false,
-        tags: ['Deep Learning', 'NLP', 'TensorFlow', 'Nepali Language', 'BERT'],
+        tags: ['Android', 'EdTech', 'Offline-first', 'Google Play'],
         order: 4
+      },
+      {
+        title: 'Promo Studio — Nepali Promo Reels',
+        slug: 'promo-studio',
+        description: 'Web app that generates Nepali promo reel videos from a script template, with natural AI voice-over — built for local businesses and automated social posting.',
+        content: `# Promo Studio
+
+## What it does
+Promo Studio generates short promo reels in Nepali from a script or template.
+
+- Upload one or many script/template JSON files at once
+- Natural Nepali voice-over generated with ElevenLabs
+- Renders vertical reels ready for Facebook and Instagram
+- Works from a phone — deployed as a web app
+
+## Used in automation
+Promo Studio also powers an automated pipeline: news is scraped, rewritten into a ~20-second script, rendered as a Reel by Promo Studio and posted to a Facebook Page every 30 minutes — with no manual steps.
+
+## How it's built
+- Web app deployed on Railway
+- ElevenLabs text-to-speech for Nepali voices
+- Automated video rendering pipeline`,
+        demoUrl: process.env.PROMO_STUDIO_URL || undefined,
+        featured: false,
+        tags: ['AI Voice', 'Video Generation', 'Automation', 'ElevenLabs', 'Railway'],
+        order: 5
       }
     ];
 

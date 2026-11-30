@@ -18,6 +18,19 @@ const nextConfig = {
         port: '',
         pathname: '/**',
       },
+      // App store icons and project logos
+      {
+        protocol: 'https',
+        hostname: 'play-lh.googleusercontent.com',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'neuronclip.com',
+        port: '',
+        pathname: '/**',
+      },
       // Vercel domains
       {
         protocol: 'https',

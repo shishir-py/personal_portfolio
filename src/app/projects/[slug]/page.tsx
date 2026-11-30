@@ -110,12 +110,12 @@ export default function ProjectDetailPage() {
         {/* Hero section */}
         <div className="mb-12">
           {project.coverImage && (
-            <div className="w-full h-80 sm:h-96 relative rounded-xl overflow-hidden mb-8">
+            <div className="w-full h-80 sm:h-96 relative rounded-xl overflow-hidden mb-8 bg-gradient-to-br from-gray-700 to-gray-800">
               <Image
                 src={project.coverImage}
                 alt={project.title}
                 fill
-                className="object-cover"
+                className="object-contain p-12"
                 priority
               />
             </div>
