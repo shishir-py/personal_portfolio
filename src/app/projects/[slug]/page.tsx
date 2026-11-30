@@ -9,6 +9,8 @@ import { FadeInSection } from '@/components/animations/FadeInSection';
 import { formatDistanceToNow } from 'date-fns';
 import { LikeButton } from '@/components/LikeButton';
 import { CommentSection } from '@/components/CommentSection';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 interface Project {
   id: string;
@@ -178,8 +180,35 @@ export default function ProjectDetailPage() {
         </div>
 
         {/* Project content */}
-        <div className="prose prose-invert prose-lg max-w-none mb-16">
-          <div dangerouslySetInnerHTML={{ __html: project.content }} />
+        <div className="max-w-none mb-16 text-gray-300 text-lg leading-relaxed">
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            components={{
+              // The page already shows the title, so render the content's own H1 as a section heading
+              h1: ({ children }) => <h2 className="text-2xl sm:text-3xl font-bold text-white mt-10 mb-4">{children}</h2>,
+              h2: ({ children }) => <h2 className="text-2xl font-bold text-white mt-10 mb-4">{children}</h2>,
+              h3: ({ children }) => <h3 className="text-xl font-semibold text-white mt-8 mb-3">{children}</h3>,
+              p: ({ children }) => <p className="mb-4">{children}</p>,
+              ul: ({ children }) => <ul className="list-disc pl-6 mb-6 space-y-2">{children}</ul>,
+              ol: ({ children }) => <ol className="list-decimal pl-6 mb-6 space-y-2">{children}</ol>,
+              li: ({ children }) => <li className="pl-1">{children}</li>,
+              strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
+              em: ({ children }) => <em className="text-gray-400">{children}</em>,
+              a: ({ href, children }) => (
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary-400 underline underline-offset-4 hover:text-primary-300"
+                >
+                  {children}
+                </a>
+              ),
+              code: ({ children }) => <code className="px-1.5 py-0.5 rounded bg-dark-200 text-primary-300 text-base">{children}</code>,
+            }}
+          >
+            {project.content || ''}
+          </ReactMarkdown>
         </div>
 
         {/* Comments */}

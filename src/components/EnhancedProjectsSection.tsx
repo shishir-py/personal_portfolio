@@ -28,7 +28,7 @@ export const EnhancedProjectsSection = () => {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [loading, setLoading] = useState(true);
 
-  const categories = ['All', 'AI & Automation', 'Mobile Apps', 'Data & ML'];
+  const categories = ['All', 'AI & Automation', 'Mobile Apps'];
 
   // Map API fields (coverImage, demoUrl, tags) to what the cards render
   const categorize = (tags: string[] = []) => {

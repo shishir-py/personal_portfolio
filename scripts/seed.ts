@@ -286,6 +286,8 @@ A complete preparation app for Nepal's Public Service Commission (PSC) and bank 
         description: 'Web app that generates Nepali promo reel videos from a script template, with natural AI voice-over — built for local businesses and automated social posting.',
         content: `# Promo Studio
 
+**Live app:** [Promo Studio](https://promo-studio-production-91ed.up.railway.app/) (sign-in required)
+
 ## What it does
 Promo Studio generates short promo reels in Nepali from a script or template.
 
@@ -301,7 +303,8 @@ Promo Studio also powers an automated pipeline: news is scraped, rewritten into 
 - Web app deployed on Railway
 - ElevenLabs text-to-speech for Nepali voices
 - Automated video rendering pipeline`,
-        demoUrl: process.env.PROMO_STUDIO_URL || undefined,
+        coverImage: '/assets/projects/promo-studio.png',
+        demoUrl: 'https://promo-studio-production-91ed.up.railway.app/',
         featured: false,
         tags: ['AI Voice', 'Video Generation', 'Automation', 'ElevenLabs', 'Railway'],
         order: 5
@@ -328,30 +331,10 @@ A fully automated content pipeline that runs every 30 minutes, 24/7:
 
 ## Skills shown
 Web scraping, scheduling, API integration, error handling and fallbacks, and AI content generation — the same skills I use for business automation.`,
+        coverImage: '/assets/projects/news-reels-pipeline.png',
         tags: ['Automation', 'Python', 'Playwright', 'Facebook Graph API', 'Railway'],
         featured: true,
         order: 6
-      },
-      {
-        title: 'Deep Learning Image Classification',
-        slug: 'deep-learning-classification',
-        description: 'CNN models for image classification with automated data preprocessing pipelines.',
-        content: `# Deep Learning Image Classification
-
-**Code:** [GitHub](https://github.com/shishir-py/Classification-using-Deep-learning)
-
-## What it does
-- Designed and trained convolutional neural network (CNN) models for image classification
-- Built automated data-preprocessing pipelines for the training data
-
-## Tech
-Python, TensorFlow, NumPy, Pandas, Jupyter
-
-See also my [machine learning projects collection](https://github.com/shishir-py/ml-projects): regression and classification examples including sales forecasting, machine-failure detection and credit-card fraud detection.`,
-        githubUrl: 'https://github.com/shishir-py/Classification-using-Deep-learning',
-        tags: ['Machine Learning', 'Deep Learning', 'TensorFlow', 'Python'],
-        featured: false,
-        order: 7
       }
     ];
 
