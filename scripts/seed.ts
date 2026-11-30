@@ -288,6 +288,8 @@ A complete preparation app for Nepal's Public Service Commission (PSC) and bank 
         description: 'Web app that generates Nepali promo reel videos from a script template, with natural AI voice-over — built for local businesses and automated social posting.',
         content: `# Promo Studio
 
+**Live app:** [Promo Studio](https://promo-studio-production-91ed.up.railway.app/) (sign-in required)
+
 ## What it does
 Promo Studio generates short promo reels in Nepali from a script or template.
 
@@ -303,7 +305,7 @@ Promo Studio also powers an automated pipeline: news is scraped, rewritten into 
 - Web app deployed on Railway
 - ElevenLabs text-to-speech for Nepali voices
 - Automated video rendering pipeline`,
-        demoUrl: process.env.PROMO_STUDIO_URL || undefined,
+        demoUrl: 'https://promo-studio-production-91ed.up.railway.app/',
         featured: false,
         tags: ['AI Voice', 'Video Generation', 'Automation', 'ElevenLabs', 'Railway'],
         order: 5
