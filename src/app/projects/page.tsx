@@ -52,7 +52,7 @@ export default function ProjectsPage() {
               demoUrl: project.demoUrl,
               featured: project.featured || false,
               tags: Array.isArray(project.technologies) ? project.technologies : [],
-              category: project.category || 'Web Development'
+              category: project.category || ((project.tags || []).includes('Android') ? 'Android App' : 'AI & Automation')
             }));
             
             setProjects(transformedProjects);
@@ -273,13 +273,15 @@ export default function ProjectsPage() {
                       viewMode === 'list' ? 'h-full' : 'aspect-video'
                     }`}>
                       {project.coverImage ? (
-                        <Image
-                          src={project.coverImage}
-                          alt={project.title}
-                          width={400}
-                          height={225}
-                          className="w-full h-full object-contain p-8 group-hover:scale-110 transition-transform duration-500"
-                        />
+                        <div className="relative w-32 h-32 rounded-3xl overflow-hidden shadow-xl shadow-black/40 ring-1 ring-white/10 group-hover:scale-105 transition-transform duration-500">
+                          <Image
+                            src={project.coverImage}
+                            alt={project.title}
+                            fill
+                            sizes="128px"
+                            className="object-contain"
+                          />
+                        </div>
                       ) : (
                         <div className="text-gray-500 text-4xl">📊</div>
                       )}
