@@ -54,10 +54,9 @@ export async function POST(req: Request) {
   if (!getApiKey()) {
     // Log the real reason for the site owner; visitors only see a friendly message.
     console.error('Panda chat: ANTHROPIC_API_KEY is missing in this deployment environment.');
-    return Response.json(
-      { error: 'Pandu is taking a quick bamboo break. Please try again in a little while.' },
-      { status: 503 },
-    );
+    return new Response("I'm taking a quick bamboo break right now. Please try again in a little while!", {
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+    });
   }
 
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';

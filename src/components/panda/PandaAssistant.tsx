@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Compass, Mic, MicOff, Send, Volume2, VolumeX, MessageCircle } from 'lucide-react';
+import { Compass, Hand, Mic, MicOff, Send, Volume2, VolumeX, MessageCircle } from 'lucide-react';
 import { PANDA_GREETING, usePandaChat } from './usePandaChat';
 
 // Three.js is heavy, so load it only in the browser and only when needed.
@@ -128,11 +128,11 @@ function ChatPanel({ chat, compact }: { chat: Chat; compact?: boolean }) {
   );
 }
 
-function SpeechBubble({ chat }: { chat: Chat }) {
+function SpeechBubble({ chat, hideOnMobile }: { chat: Chat; hideOnMobile?: boolean }) {
   const last = [...chat.messages].reverse().find((m) => m.role === 'assistant')?.content;
   const text = last ?? PANDA_GREETING;
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-4 z-10 flex justify-center px-4">
+    <div className={`pointer-events-none absolute inset-x-0 top-4 z-10 justify-center px-4 ${hideOnMobile ? 'hidden sm:flex' : 'flex'}`}>
       <AnimatePresence mode="wait">
         <motion.div
           key={chat.messages.length}
@@ -162,6 +162,7 @@ const SEEN_KEY = 'pandu-welcome-seen';
 export function PandaWidget() {
   const pathname = usePathname();
   const [mode, setMode] = useState<Mode>('closed');
+  const [physics, setPhysics] = useState(true);
   const chat = usePandaChat();
   const { greet, stopSpeaking } = chat;
   const hidden = pathname?.startsWith('/admin');
@@ -239,7 +240,7 @@ export function PandaWidget() {
               >
                 <div className="relative h-[340px] bg-gradient-to-b from-primary-900/50 via-dark-100/60 to-dark-200 sm:h-[400px]">
                   <SpeechBubble chat={chat} />
-                  <Panda3D signals={chat.signals} className="absolute inset-0 pt-16" />
+                  <Panda3D brain={chat.brain} className="absolute inset-0" />
                 </div>
                 <div className="px-6 pb-6 pt-2 text-center">
                   <h2 className="text-2xl font-bold text-white">
@@ -278,18 +279,35 @@ export function PandaWidget() {
                   <p className="font-semibold text-white">
                     Pandu <span className="hidden font-normal text-slate-400 sm:inline">· Tara’s AI panda</span>
                   </p>
-                  <button
-                    onClick={explore}
-                    className="flex items-center gap-2 whitespace-nowrap rounded-full border border-white/20 px-4 py-1.5 text-sm text-slate-200 transition hover:bg-white/10"
-                  >
-                    <Compass size={16} />
-                    Manual exploration
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        chat.brain.physicsEnabled = !physics;
+                        setPhysics(!physics);
+                      }}
+                      className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/20 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-white/10"
+                      aria-pressed={physics}
+                      title="Turn falling and bouncing reactions on or off"
+                    >
+                      <Hand size={14} />
+                      <span className="hidden sm:inline">Physics</span> {physics ? 'on' : 'off'}
+                    </button>
+                    <button
+                      onClick={explore}
+                      className="flex items-center gap-2 whitespace-nowrap rounded-full border border-white/20 px-4 py-1.5 text-sm text-slate-200 transition hover:bg-white/10"
+                    >
+                      <Compass size={16} />
+                      Manual exploration
+                    </button>
+                  </div>
                 </div>
-                <div className="grid min-h-0 flex-1 grid-rows-[38vh_1fr] lg:grid-cols-5 lg:grid-rows-1">
+                <div className="grid min-h-0 flex-1 grid-rows-[42vh_1fr] lg:grid-cols-5 lg:grid-rows-1">
                   <div className="relative min-h-0 bg-gradient-to-b from-primary-900/40 via-dark-100/60 to-dark-200 lg:col-span-3">
-                    <SpeechBubble chat={chat} />
-                    <Panda3D signals={chat.signals} className="absolute inset-0 pt-16" />
+                    <SpeechBubble chat={chat} hideOnMobile />
+                    <Panda3D brain={chat.brain} className="absolute inset-0" />
+                    <p className="pointer-events-none absolute bottom-3 left-0 right-0 text-center text-xs text-slate-400/80">
+                      Psst, you can grab Pandu and toss Pandu around
+                    </p>
                   </div>
                   <div className="min-h-0 border-t border-white/10 lg:col-span-2 lg:border-l lg:border-t-0">
                     <ChatPanel chat={chat} />

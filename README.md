@@ -136,4 +136,5 @@ On a first visit to the home page, a popup offers "Ask Pandu" (opens a big 3D pa
 
 - Model: Claude Opus 5.5, called server-side from `src/app/api/chat/route.ts`. Set `ANTHROPIC_API_KEY` in your environment (Vercel: Project Settings, Environment Variables, for Production), then redeploy. Open `/api/chat` in a browser to check: it shows `ready` once the key is visible to the deployment.
 - Knowledge: `src/lib/resume.ts`. Update it whenever the CV changes.
-- Voice: replies are spoken with the browser's speech synthesis, and visitors can ask by voice where the browser supports speech recognition (Chrome, Edge, Safari).
+- Voice: replies are spoken with the owner's ElevenLabs voice via `src/app/api/tts/route.ts` (set `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID`; optional `ELEVENLABS_MODEL_ID`). The mouth follows ElevenLabs' per-character timing. Without those variables Pandu uses the browser's voice. `GET /api/tts` shows `ready` once configured. Visitors can ask by voice where the browser supports speech recognition.
+- Behavior: one state machine in `src/components/panda/pandaController.ts` drives idle, talking, eating (bamboo), dragging, hurt, falling and recovering. The 3D rig lives in `Panda3D.tsx`; to swap in a rigged GLB later, keep the controller and map its `out` values onto the model's bones and morph targets.
