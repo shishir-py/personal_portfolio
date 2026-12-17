@@ -129,3 +129,11 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 - Design inspiration from various portfolio websites
 - Icons from React-Icons
 - Animation powered by Framer Motion
+
+## Pandu, the talking 3D panda
+
+The home page has a big 3D panda (Three.js via react-three-fiber) that chats with visitors and answers questions about my resume. Other pages get a floating "Ask my panda" button.
+
+- Model: Claude Opus 5.5, called server-side from `src/app/api/chat/route.ts`. Set `ANTHROPIC_API_KEY` in your environment (Vercel: Project Settings, Environment Variables).
+- Knowledge: `src/lib/resume.ts`. Update it whenever the CV changes.
+- Voice: replies are spoken with the browser's speech synthesis, and visitors can ask by voice where the browser supports speech recognition (Chrome, Edge, Safari).
