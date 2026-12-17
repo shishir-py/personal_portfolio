@@ -37,16 +37,25 @@ function rateLimited(ip: string): boolean {
   return recent.length > MAX_REQUESTS_PER_WINDOW;
 }
 
+/** Read the key at request time, tolerating stray quotes/whitespace pasted into the dashboard. */
+function getApiKey(): string | undefined {
+  const raw = process.env.ANTHROPIC_API_KEY ?? process.env.CLAUDE_API_KEY;
+  const key = raw?.trim().replace(/^['"]|['"]$/g, '');
+  return key || undefined;
+}
+
 let client: Anthropic | null = null;
 function getClient(): Anthropic {
-  if (!client) client = new Anthropic(); // reads ANTHROPIC_API_KEY from the server env
+  if (!client) client = new Anthropic({ apiKey: getApiKey() });
   return client;
 }
 
 export async function POST(req: Request) {
-  if (!process.env.ANTHROPIC_API_KEY) {
+  if (!getApiKey()) {
+    // Log the real reason for the site owner; visitors only see a friendly message.
+    console.error('Panda chat: ANTHROPIC_API_KEY is missing in this deployment environment.');
     return Response.json(
-      { error: 'The panda is napping (ANTHROPIC_API_KEY is not configured).' },
+      { error: 'Pandu is taking a quick bamboo break. Please try again in a little while.' },
       { status: 503 },
     );
   }
@@ -132,4 +141,9 @@ export async function POST(req: Request) {
       'X-Accel-Buffering': 'no',
     },
   });
+}
+
+/** Health check for the site owner: shows whether the key is visible to this deployment. */
+export async function GET() {
+  return Response.json({ status: getApiKey() ? 'ready' : 'not_configured' });
 }

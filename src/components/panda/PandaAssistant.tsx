@@ -2,9 +2,9 @@
 
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Mic, MicOff, Send, Volume2, VolumeX, X, MessageCircle } from 'lucide-react';
+import { Compass, Mic, MicOff, Send, Volume2, VolumeX, MessageCircle } from 'lucide-react';
 import { PANDA_GREETING, usePandaChat } from './usePandaChat';
 
 // Three.js is heavy, so load it only in the browser and only when needed.
@@ -149,109 +149,166 @@ function SpeechBubble({ chat }: { chat: Chat }) {
   );
 }
 
-/** Big section for the home page: giant 3D panda on the left, chat on the right. */
-export function PandaSection() {
-  const chat = usePandaChat();
-  const sectionRef = useRef<HTMLElement>(null);
-  const greeted = useRef(false);
-  const { greet } = chat;
+type Mode = 'closed' | 'intro' | 'agent';
+const SEEN_KEY = 'pandu-welcome-seen';
 
-  // Wave when the section scrolls into view
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !greeted.current) {
-          greeted.current = true;
-          greet(false);
-        }
-      },
-      { threshold: 0.4 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [greet]);
-
-  return (
-    <section id="ask-pandu" ref={sectionRef} className="relative py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-8 lg:px-12">
-        <div className="mb-10 text-center">
-          <h2 className="text-3xl font-bold text-white md:text-4xl">
-            Meet <span className="bg-gradient-to-r from-primary-400 to-purple-400 bg-clip-text text-transparent">Pandu</span>
-          </h2>
-          <p className="mt-3 text-slate-400">
-            My AI panda knows my resume inside out. Ask it anything, by typing or with your voice.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-          <div className="relative h-[460px] overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-primary-900/40 via-dark-100/60 to-dark-200 md:h-[600px] lg:col-span-3">
-            <SpeechBubble chat={chat} />
-            <Panda3D signals={chat.signals} className="absolute inset-0 pt-16" />
-          </div>
-          <div className="h-[520px] overflow-hidden rounded-3xl border border-white/10 bg-dark-100/70 backdrop-blur md:h-[600px] lg:col-span-2">
-            <ChatPanel chat={chat} />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** Floating panda chat for every other page. */
+/**
+ * Pandu on every public page:
+ * - first visit to the home page: a welcome popup with "Ask Pandu" and "Manual exploration"
+ * - "Ask Pandu" opens the full panda agent (big 3D panda + chat box)
+ * - "Manual exploration" closes it and shows the normal site
+ * - a floating "Ask Pandu" button reopens the agent at any time
+ */
 export function PandaWidget() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<Mode>('closed');
   const chat = usePandaChat();
+  const { greet, stopSpeaking } = chat;
+  const hidden = pathname?.startsWith('/admin');
 
-  if (pathname === '/' || pathname?.startsWith('/admin')) return null;
+  useEffect(() => {
+    if (hidden || pathname !== '/') return;
+    try {
+      if (sessionStorage.getItem(SEEN_KEY)) return;
+    } catch {
+      /* storage blocked: still show the welcome */
+    }
+    const t = setTimeout(() => {
+      setMode('intro');
+      greet(false);
+    }, 600);
+    return () => clearTimeout(t);
+  }, [pathname, hidden, greet]);
+
+  const explore = useCallback(() => {
+    try {
+      sessionStorage.setItem(SEEN_KEY, '1');
+    } catch {
+      /* ignore */
+    }
+    stopSpeaking();
+    setMode('closed');
+  }, [stopSpeaking]);
+
+  const askPandu = useCallback(() => {
+    try {
+      sessionStorage.setItem(SEEN_KEY, '1');
+    } catch {
+      /* ignore */
+    }
+    setMode('agent');
+    // Opened by a click, so the browser lets Pandu speak the greeting.
+    greet(chat.messages.length === 0 && chat.voiceOn);
+  }, [greet, chat.messages.length, chat.voiceOn]);
+
+  useEffect(() => {
+    if (mode === 'closed') return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && explore();
+    window.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mode, explore]);
+
+  if (hidden) return null;
 
   return (
     <>
       <AnimatePresence>
-        {open && (
+        {mode !== 'closed' && (
           <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.95 }}
-            className="fixed inset-0 z-[60] flex flex-col overflow-hidden bg-dark-200 sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[680px] sm:max-h-[calc(100vh-8rem)] sm:w-[420px] sm:rounded-3xl sm:border sm:border-white/10 sm:shadow-2xl"
+            key="backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-dark-300/80 p-0 backdrop-blur-md sm:p-6"
             role="dialog"
-            aria-label="Chat with Pandu the panda"
+            aria-modal="true"
+            aria-label="Pandu, Tara's AI panda"
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-              <p className="font-semibold text-white">Pandu · Tara’s AI panda</p>
-              <button
-                onClick={() => {
-                  chat.stopSpeaking();
-                  setOpen(false);
-                }}
-                className="rounded-full p-1.5 text-slate-300 hover:bg-white/10"
-                aria-label="Close chat"
+            {mode === 'intro' ? (
+              <motion.div
+                key="intro"
+                initial={{ opacity: 0, y: 30, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 30, scale: 0.95 }}
+                className="relative m-4 w-full max-w-xl overflow-hidden rounded-3xl border border-white/10 bg-dark-200 shadow-2xl"
               >
-                <X size={18} />
-              </button>
-            </div>
-            <div className="relative h-[300px] shrink-0 bg-gradient-to-b from-primary-900/40 to-dark-200">
-              <Panda3D signals={chat.signals} className="absolute inset-0" />
-            </div>
-            <div className="min-h-0 flex-1">
-              <ChatPanel chat={chat} compact />
-            </div>
+                <div className="relative h-[340px] bg-gradient-to-b from-primary-900/50 via-dark-100/60 to-dark-200 sm:h-[400px]">
+                  <SpeechBubble chat={chat} />
+                  <Panda3D signals={chat.signals} className="absolute inset-0 pt-16" />
+                </div>
+                <div className="px-6 pb-6 pt-2 text-center">
+                  <h2 className="text-2xl font-bold text-white">
+                    Ask <span className="bg-gradient-to-r from-primary-400 to-purple-400 bg-clip-text text-transparent">Pandu</span> about Tara
+                  </h2>
+                  <p className="mt-2 text-sm text-slate-400">
+                    Chat or talk with my AI panda about my experience, projects and skills, or look around on your own.
+                  </p>
+                  <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-center">
+                    <button
+                      onClick={askPandu}
+                      className="flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary-500 to-purple-500 px-6 py-3 font-medium text-white shadow-lg transition hover:scale-105"
+                    >
+                      <MessageCircle size={18} />
+                      Ask Pandu
+                    </button>
+                    <button
+                      onClick={explore}
+                      className="flex items-center justify-center gap-2 rounded-full border border-white/20 px-6 py-3 font-medium text-slate-200 transition hover:bg-white/10"
+                    >
+                      <Compass size={18} />
+                      Manual exploration
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="agent"
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.97 }}
+                className="flex h-full w-full max-w-7xl flex-col overflow-hidden bg-dark-200 sm:h-[90vh] sm:rounded-3xl sm:border sm:border-white/10 sm:shadow-2xl"
+              >
+                <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 sm:px-6">
+                  <p className="font-semibold text-white">
+                    Pandu <span className="hidden font-normal text-slate-400 sm:inline">· Tara’s AI panda</span>
+                  </p>
+                  <button
+                    onClick={explore}
+                    className="flex items-center gap-2 whitespace-nowrap rounded-full border border-white/20 px-4 py-1.5 text-sm text-slate-200 transition hover:bg-white/10"
+                  >
+                    <Compass size={16} />
+                    Manual exploration
+                  </button>
+                </div>
+                <div className="grid min-h-0 flex-1 grid-rows-[38vh_1fr] lg:grid-cols-5 lg:grid-rows-1">
+                  <div className="relative min-h-0 bg-gradient-to-b from-primary-900/40 via-dark-100/60 to-dark-200 lg:col-span-3">
+                    <SpeechBubble chat={chat} />
+                    <Panda3D signals={chat.signals} className="absolute inset-0 pt-16" />
+                  </div>
+                  <div className="min-h-0 border-t border-white/10 lg:col-span-2 lg:border-l lg:border-t-0">
+                    <ChatPanel chat={chat} />
+                  </div>
+                </div>
+              </motion.div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {!open && (
+      {mode === 'closed' && (
         <button
-          onClick={() => {
-            setOpen(true);
-            chat.greet(chat.messages.length === 0 && chat.voiceOn);
-          }}
+          onClick={askPandu}
           className="fixed bottom-6 right-6 z-[60] flex items-center gap-2 rounded-full bg-gradient-to-r from-primary-500 to-purple-500 px-5 py-3 font-medium text-white shadow-xl transition hover:scale-105"
-          aria-label="Chat with Pandu the panda"
+          aria-label="Ask Pandu, Tara's AI panda"
         >
           <MessageCircle size={20} />
-          Ask my panda
+          Ask Pandu
         </button>
       )}
     </>

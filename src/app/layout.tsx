@@ -103,13 +103,13 @@ export default async function RootLayout({
           <PandaWidget />
         </Providers>
 
-        {/* Performance optimizations */}
+        {/* Remove the old service worker (it cached missing files and stale pages) */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
               if ('serviceWorker' in navigator) {
-                window.addEventListener('load', function() {
-                  navigator.serviceWorker.register('/sw.js');
+                navigator.serviceWorker.getRegistrations().then(function (regs) {
+                  regs.forEach(function (r) { r.unregister(); });
                 });
               }
             `,

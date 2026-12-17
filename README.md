@@ -132,8 +132,8 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## Pandu, the talking 3D panda
 
-The home page has a big 3D panda (Three.js via react-three-fiber) that chats with visitors and answers questions about my resume. Other pages get a floating "Ask my panda" button.
+On a first visit to the home page, a popup offers "Ask Pandu" (opens a big 3D panda agent built with Three.js that chats about my resume) or "Manual exploration" (closes it and shows the normal site). An "Ask Pandu" button stays in the corner of every page.
 
-- Model: Claude Opus 5.5, called server-side from `src/app/api/chat/route.ts`. Set `ANTHROPIC_API_KEY` in your environment (Vercel: Project Settings, Environment Variables).
+- Model: Claude Opus 5.5, called server-side from `src/app/api/chat/route.ts`. Set `ANTHROPIC_API_KEY` in your environment (Vercel: Project Settings, Environment Variables, for Production), then redeploy. Open `/api/chat` in a browser to check: it shows `ready` once the key is visible to the deployment.
 - Knowledge: `src/lib/resume.ts`. Update it whenever the CV changes.
 - Voice: replies are spoken with the browser's speech synthesis, and visitors can ask by voice where the browser supports speech recognition (Chrome, Edge, Safari).

@@ -6,7 +6,6 @@ import { EnhancedSkillsSection } from '../components/EnhancedSkillsSection';
 import { EnhancedProjectsSection } from '../components/EnhancedProjectsSection';
 import { EnhancedExperienceSection } from '../components/EnhancedExperienceSection';
 import { EnhancedEducationSection } from '../components/EnhancedEducationSection';
-import { PandaSection } from '../components/panda/PandaAssistant';
 
 export default async function Home() {
   return (
@@ -16,9 +15,6 @@ export default async function Home() {
 
       {/* Hero Section */}
       <EnhancedHeroSection />
-
-      {/* Talking 3D panda that answers questions about my resume */}
-      <PandaSection />
 
       {/* Experience Section */}
       <EnhancedExperienceSection />
