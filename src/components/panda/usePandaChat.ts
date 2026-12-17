@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPandaSignals, type PandaSignals } from './Panda3D';
+import { PandaController } from './pandaController';
+import { PandaVoice, takeSpeechChunks } from './pandaVoice';
 
 export interface ChatMessage {
   role: 'user' | 'assistant';
@@ -41,137 +42,80 @@ function getRecognitionCtor(): SpeechRecognitionCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
-function pickVoice(): SpeechSynthesisVoice | null {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
-  const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('en'));
-  const preferred = [
-    /Google US English/i,
-    /Samantha/i,
-    /Aria|Jenny|Guy/i, // Microsoft natural voices
-    /Daniel/i,
-    /Google UK English Male/i,
-  ];
-  for (const re of preferred) {
-    const v = voices.find((x) => re.test(x.name));
-    if (v) return v;
-  }
-  return voices.find((v) => v.localService) ?? voices[0] ?? null;
-}
-
-/** Split streamed text into finished sentences so speech can start early. */
-function takeSentences(buffer: string): { sentences: string[]; rest: string } {
-  const sentences: string[] = [];
-  const re = /[^.!?\n]+[.!?]+["')\]]?\s+|[^\n]+\n+/g;
-  let lastIndex = 0;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(buffer))) {
-    sentences.push(m[0].trim());
-    lastIndex = re.lastIndex;
-  }
-  return { sentences: sentences.filter(Boolean), rest: buffer.slice(lastIndex) };
-}
-
 export function usePandaChat() {
-  const signals = useRef<PandaSignals>(createPandaSignals());
+  const brainRef = useRef<PandaController | null>(null);
+  if (!brainRef.current) brainRef.current = new PandaController();
+  const brain = brainRef.current;
+  const voiceRef = useRef<PandaVoice | null>(null);
+  if (!voiceRef.current) voiceRef.current = new PandaVoice(brain);
+  const voice = voiceRef.current;
+
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
-  const [voiceOn, setVoiceOn] = useState(true);
+  const [voiceOn, setVoiceOnState] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [canListen, setCanListen] = useState(false);
-  const [canSpeak, setCanSpeak] = useState(false);
 
-  const voiceOnRef = useRef(voiceOn);
-  const pendingUtterances = useRef(0);
-  const streaming = useRef(false);
   const recognition = useRef<SpeechRecognitionLike | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    voiceOnRef.current = voiceOn;
-    if (!voiceOn && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      pendingUtterances.current = 0;
-      if (!streaming.current) signals.current.mood = 'idle';
-    }
-  }, [voiceOn]);
-
-  useEffect(() => {
+    // handy for tuning animations in development: window.__pandu.state etc.
+    if (process.env.NODE_ENV !== 'production') (window as unknown as { __pandu?: PandaController }).__pandu = brain;
     setCanListen(!!getRecognitionCtor());
-    setCanSpeak(typeof window !== 'undefined' && 'speechSynthesis' in window);
     if ('speechSynthesis' in window) window.speechSynthesis.getVoices(); // warm up voice list
     return () => {
       abortRef.current?.abort();
       recognition.current?.stop();
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      voice.stop();
     };
-  }, []);
+  }, [brain, voice]);
 
-  const settleMood = useCallback(() => {
-    if (!streaming.current && pendingUtterances.current === 0) signals.current.mood = 'idle';
-  }, []);
-
-  const speak = useCallback(
-    (text: string) => {
-      if (!voiceOnRef.current || !text.trim() || !('speechSynthesis' in window)) return;
-      const u = new SpeechSynthesisUtterance(text);
-      const voice = pickVoice();
-      if (voice) u.voice = voice;
-      u.rate = 1.02;
-      u.pitch = 1.05;
-      u.onstart = () => {
-        signals.current.mood = 'talking';
-      };
-      u.onboundary = () => {
-        signals.current.speechPulse = 1;
-      };
-      const done = () => {
-        pendingUtterances.current = Math.max(0, pendingUtterances.current - 1);
-        settleMood();
-      };
-      u.onend = done;
-      u.onerror = done;
-      pendingUtterances.current += 1;
-      window.speechSynthesis.speak(u);
+  const setVoiceOn = useCallback(
+    (on: boolean) => {
+      voice.enabled = on;
+      if (!on) voice.stop();
+      setVoiceOnState(on);
     },
-    [settleMood],
+    [voice],
   );
-
-  const wave = useCallback((seconds = 2.2) => {
-    signals.current.waveUntil = performance.now() / 1000 + seconds;
-  }, []);
 
   const greet = useCallback(
     (withVoice: boolean) => {
-      wave();
-      if (withVoice) speak(PANDA_GREETING);
+      brain.greet();
+      if (withVoice && voice.enabled) {
+        voice.unlock();
+        voice.beginReply();
+        voice.say(PANDA_GREETING);
+        voice.endReply();
+      }
     },
-    [speak, wave],
+    [brain, voice],
   );
 
   const send = useCallback(
     async (raw: string) => {
       const text = raw.trim();
-      if (!text || busy) return;
+      if (!text) return;
       setError(null);
 
-      // Unlock speech on iOS/Safari: it must start inside a user gesture.
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        pendingUtterances.current = 0;
-        if (voiceOnRef.current) window.speechSynthesis.speak(new SpeechSynthesisUtterance(''));
-      }
+      // A new question interrupts whatever Pandu was saying.
+      abortRef.current?.abort();
+      voice.unlock(); // we're inside a user gesture: allow audio
+      voice.beginReply();
+      if (!voice.enabled) brain.replyActive = true;
 
-      const history: ChatMessage[] = [...messages, { role: 'user', content: text }];
+      const history: ChatMessage[] = [...messages.filter((m) => m.content), { role: 'user', content: text }];
       setMessages([...history, { role: 'assistant', content: '' }]);
       setBusy(true);
-      streaming.current = true;
-      signals.current.mood = 'thinking';
+      brain.setThinking(true);
 
       const controller = new AbortController();
       abortRef.current = controller;
       let full = '';
       let speechBuffer = '';
+      let firstSent = false;
 
       try {
         const res = await fetch('/api/chat', {
@@ -182,7 +126,7 @@ export function usePandaChat() {
         });
         if (!res.ok || !res.body) {
           const data = await res.json().catch(() => null);
-          throw new Error(data?.error || 'The panda could not answer right now.');
+          throw new Error(data?.error || 'Pandu could not answer right now.');
         }
 
         const reader = res.body.getReader();
@@ -192,33 +136,45 @@ export function usePandaChat() {
           if (done) break;
           const chunk = decoder.decode(value, { stream: true });
           if (!chunk) continue;
+          if (!full) brain.setThinking(false);
           full += chunk;
-          if (!voiceOnRef.current) signals.current.mood = 'talking';
           setMessages([...history, { role: 'assistant', content: full }]);
 
-          speechBuffer += chunk;
-          const { sentences, rest } = takeSentences(speechBuffer);
-          speechBuffer = rest;
-          sentences.forEach(speak);
+          if (voice.enabled) {
+            speechBuffer += chunk;
+            const { chunks, rest } = takeSpeechChunks(speechBuffer, firstSent);
+            speechBuffer = rest;
+            chunks.forEach((c) => {
+              voice.say(c);
+              firstSent = true;
+            });
+          } else {
+            brain.textTalking = true;
+          }
         }
-        if (speechBuffer.trim()) speak(speechBuffer);
+        if (voice.enabled && speechBuffer.trim()) voice.say(speechBuffer);
       } catch (e) {
         if ((e as Error).name !== 'AbortError') {
-          const msg = (e as Error).message || 'Something went wrong.';
-          setError(msg);
+          setError((e as Error).message || 'Something went wrong.');
           setMessages(history.concat(full ? [{ role: 'assistant', content: full }] : []));
         }
       } finally {
-        streaming.current = false;
-        setBusy(false);
-        abortRef.current = null;
-        if (!voiceOnRef.current || pendingUtterances.current === 0) {
-          // let the mouth finish the last word before closing
-          setTimeout(settleMood, voiceOnRef.current ? 0 : 400);
+        if (abortRef.current === controller) {
+          abortRef.current = null;
+          setBusy(false);
+          brain.setThinking(false);
+          voice.endReply();
+          if (!voice.enabled) {
+            // let the mouth finish the last words of a text-only reply
+            window.setTimeout(() => {
+              brain.textTalking = false;
+              brain.replyActive = false;
+            }, 500);
+          }
         }
       }
     },
-    [busy, messages, settleMood, speak],
+    [brain, messages, voice],
   );
 
   const toggleListening = useCallback(() => {
@@ -228,7 +184,8 @@ export function usePandaChat() {
       recognition.current?.stop();
       return;
     }
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    voice.stop();
+    voice.unlock();
     const rec = new Ctor();
     rec.lang = 'en-US';
     rec.interimResults = false;
@@ -240,28 +197,22 @@ export function usePandaChat() {
       }
       if (transcript.trim()) void send(transcript);
     };
-    rec.onend = () => {
+    const finish = () => {
       setListening(false);
-      if (signals.current.mood === 'listening') signals.current.mood = 'idle';
+      brain.setListening(false);
     };
-    rec.onerror = () => {
-      setListening(false);
-      if (signals.current.mood === 'listening') signals.current.mood = 'idle';
-    };
+    rec.onend = finish;
+    rec.onerror = finish;
     recognition.current = rec;
     setListening(true);
-    signals.current.mood = 'listening';
+    brain.setListening(true);
     rec.start();
-  }, [listening, send]);
+  }, [brain, listening, send, voice]);
 
-  const stopSpeaking = useCallback(() => {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    pendingUtterances.current = 0;
-    settleMood();
-  }, [settleMood]);
+  const stopSpeaking = useCallback(() => voice.stop(), [voice]);
 
   return {
-    signals,
+    brain,
     messages,
     busy,
     error,
@@ -269,10 +220,9 @@ export function usePandaChat() {
     voiceOn,
     setVoiceOn,
     canListen,
-    canSpeak,
+    canSpeak: true,
     send,
     greet,
-    wave,
     toggleListening,
     stopSpeaking,
   };
