@@ -12,10 +12,9 @@ export async function GET() {
     const token = cookies().get('token')?.value;
     
     if (!token) {
-      return NextResponse.json(
-        { success: false, message: 'Not authenticated' },
-        { status: 401 }
-      );
+      // Regular visitors have no session; that's not an error, so don't return 401
+      // (it shows up as a red error in every visitor's console).
+      return NextResponse.json({ success: false, user: null });
     }
     
     // Verify token
