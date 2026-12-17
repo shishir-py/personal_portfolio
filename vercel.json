@@ -5,6 +5,9 @@
     },
     "app/api/**/*.js": {
       "maxDuration": 10
+    },
+    "src/app/api/chat/route.ts": {
+      "maxDuration": 30
     }
   }
 }

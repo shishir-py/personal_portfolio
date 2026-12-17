@@ -5,6 +5,7 @@ import { Providers } from './providers';
 import { Suspense } from 'react';
 import { PageLoader } from '@/components/LoadingSpinner';
 import { getProfile } from '@/lib/profile';
+import { PandaWidget } from '@/components/panda/PandaAssistant';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -99,6 +100,7 @@ export default async function RootLayout({
               {children}
             </div>
           </Suspense>
+          <PandaWidget />
         </Providers>
 
         {/* Performance optimizations */}

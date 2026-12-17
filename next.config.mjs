@@ -4,6 +4,11 @@ const nextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   compress: true,
+  experimental: {
+    // Load the Anthropic SDK from node_modules at runtime instead of bundling it;
+    // Next 14.1's minifier breaks one of the SDK's regular expressions.
+    serverComponentsExternalPackages: ['@anthropic-ai/sdk'],
+  },
   images: {
     remotePatterns: [
       {
